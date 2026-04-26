@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>devNote — Your Second Brain. Built for Developers.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0A0A0F;
+            --surface: #111118;
+            --glass: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent: #6C63FF;
+            --accent-glow: rgba(108, 99, 255, 0.2);
+            --text: #F1F5F9;
+            --text-muted: #64748B;
+            --success: #4ADEAC;
+            --font-sans: 'Inter', sans-serif;
+            --font-display: 'Space Grotesk', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-y: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+        html::-webkit-scrollbar {
+            display: none; /* Chrome, Safari and Opera */
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Glassmorphism Utility */
+        .glass {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .glass:hover {
+            transform: translateY(-4px);
+            border-color: rgba(108, 99, 255, 0.3);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 20px var(--accent-glow);
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding-top: 80px;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0A0A0F 100%);
+        }
+
+        .mesh-gradient {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle at 30% 30%, rgba(108, 99, 255, 0.15) 0%, transparent 40%),
+                        radial-gradient(circle at 70% 70%, rgba(147, 51, 234, 0.15) 0%, transparent 40%);
+            animation: meshRotate 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes meshRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .logo-container {
+            width: 64px;
+            height: 64px;
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            box-shadow: 0 0 30px var(--accent-glow);
+            animation: fadeInDown 0.8s ease forwards;
+        }
+
+        .logo-container svg {
+            width: 32px;
+            height: 32px;
+            color: var(--accent);
+        }
+
+        .app-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+            animation: fadeInDown 0.8s ease forwards 0.1s;
+            opacity: 0;
+        }
+
+        .app-name span {
+            color: var(--accent);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            line-height: 1.1;
+            margin-bottom: 24px;
+            background: linear-gradient(to bottom right, #fff 30%, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeInDown 0.8s ease forwards 0.2s;
+            opacity: 0;
+        }
+
+        .hero p {
+            font-size: clamp(1.1rem, 3vw, 1.25rem);
+            color: var(--text-muted);
+            max-width: 700px;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease forwards 0.3s;
+            opacity: 0;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+            animation: fadeInDown 0.8s ease forwards 0.4s;
+            opacity: 0;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 20px rgba(108, 99, 255, 0.4);
+            animation: pulseGlow 3s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(108, 99, 255, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(108, 99, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(108, 99, 255, 0); }
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            background: #7c74ff;
+        }
+
+        .hero-meta {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            animation: fadeInDown 0.8s ease forwards 0.5s;
+            opacity: 0;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sections */
+        section {
+            padding: 100px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.125rem;
+        }
+
+        /* Problem Section */
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .problem-card {
+            padding: 40px;
+            text-align: left;
+        }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            background: rgba(108, 99, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            color: var(--accent);
+        }
+
+        .problem-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+
+        .problem-card p {
+            color: var(--text-muted);
+        }
+
+        .problem-footer {
+            text-align: center;
+            margin-top: 48px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .feature-item {
+            padding: 32px;
+        }
+
+        .feature-item.full-width {
+            grid-column: span 2;
+        }
+
+        .feature-item h3 {
+            margin-bottom: 12px;
+            font-size: 1.25rem;
+        }
+
+        .feature-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* AI Sidekick */
+        .ai-section {
+            background: radial-gradient(circle at 50% 50%, rgba(108, 99, 255, 0.05) 0%, transparent 70%);
+        }
+
+        .ai-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+
+        .ai-card {
+            padding: 32px;
+        }
+
+        /* Privacy Section */
+        .privacy-section {
+            background: var(--surface);
+            border-radius: 32px;
+            padding: 80px 40px;
+            text-align: center;
+            margin: 0 24px;
+        }
+
+        .privacy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-top: 64px;
+        }
+
+        .privacy-item h3 {
+            margin-bottom: 12px;
+        }
+
+        /* More Features */
+        .more-features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .small-card {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .small-card h4 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* CTA Section */
+        .cta {
+            text-align: center;
+        }
+
+        .cta-card {
+            padding: 80px 40px;
+            background: linear-gradient(135deg, #111118 0%, #1a1a2e 100%);
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            box-shadow: 0 0 50px rgba(108, 99, 255, 0.1);
+        }
+
+        .cta h2 {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        .cta p {
+            margin-bottom: 40px;
+            color: var(--text-muted);
+        }
+
+        .cta .btn-primary {
+            padding: 18px 40px;
+            font-size: 1.125rem;
+        }
+
+        .cta-meta {
+            margin-top: 24px;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            padding: 64px 0;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .footer-text {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-bottom: 24px;
+        }
+
+        .footer-bottom {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            opacity: 0.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .feature-item.mid, .feature-item.wide {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .features-grid { grid-template-columns: 1fr; }
+            .hero-buttons { flex-direction: column; width: 100%; max-width: 300px; }
+            .btn { width: 100%; justify-content: center; }
+            .privacy-section { padding: 40px 20px; }
+        }
+
+        /* SVG Icons */
+        .icon {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="mesh-gradient"></div>
+        
+        <div class="container" style="display: flex; flex-direction: column; align-items: center;">
+            <div class="logo-container">
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            </div>
+            <div class="app-name">dev<span>Note</span></div>
+            <h1>Your Second Brain.<br>Built for Developers.</h1>
+            <p>A local-first, block-based note-taking app with a built-in AI Sidekick. Your data stays on your machine — always.</p>
+            
+            <div class="hero-buttons">
+                <a href="https://drive.google.com/file/d/1D4nJIVZUIzBlT6T73mGfqYbkWT_3pzEA/view?usp=drivesdk" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Download for Windows — Free
+                </a>
+            </div>
+            
+            <div class="hero-meta">
+                Windows 10/11 • 64-bit • Free Forever • No Account Needed
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section>
+        <div class="container">
+            <div class="section-header">
+                <h2>Developers deserve better tools</h2>
+                <p>Stop fighting your workflow and start building.</p>
+            </div>
+            <div class="problem-grid">
+                <div class="glass problem-card">
+                    <div class="icon-box">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    </div>
+                    <h3>Scattered notes everywhere</h3>
+                    <p>Code snippets in one app, API keys in another, links in browser bookmarks. Total chaos.</p>
+                </div>
+                <div class="glass problem-card">
+                    <div class="icon-box">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+                    </div>
+                    <h3>Cloud apps = privacy risks</h3>
+                    <p>Your API keys and project notes living on someone else's server. Not ideal for sensitive data.</p>
+                </div>
+                <div class="glass problem-card">
+                    <div class="icon-box">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    </div>
+                    <h3>Switching tools constantly</h3>
+                    <p>Write a note, open ChatGPT, come back, copy-paste. Kills your flow and focus.</p>
+                </div>
+            </div>
+            <div class="problem-footer">
+                devNote fixes all three — in one app, on your machine.
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features -->
+    <section style="background: rgba(255,255,255,0.01);">
+        <div class="container">
+            <div class="section-header">
+                <h2>Everything in Blocks. Everything in One Place.</h2>
+                <p>A flexible editor that adapts to how you think.</p>
+            </div>
+            <div class="features-grid">
+                <div class="glass feature-item">
+                    <div class="icon-box"><svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></div>
+                    <h3>Notes Block</h3>
+                    <p>Plain text, checklists, and full markdown support for structured documentation.</p>
+                </div>
+                <div class="glass feature-item">
+                    <div class="icon-box"><svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></div>
+                    <h3>Code Block</h3>
+                    <p>Syntax highlighting for 50+ languages including JS, Python, Rust, and Go.</p>
+                </div>
+                <div class="glass feature-item">
+                    <div class="icon-box"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
+                    <h3>API Keys Block</h3>
+                    <p>Store sensitive keys securely with labels. Encrypted at rest on your local drive.</p>
+                </div>
+                <div class="glass feature-item">
+                    <div class="icon-box"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>
+                    <h3>Images Block</h3>
+                    <p>Direct image uploads, drag-and-drop support, and instant previews within your notes.</p>
+                </div>
+                <div class="glass feature-item">
+                    <div class="icon-box"><svg class="icon" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg></div>
+                    <h3>Files Block</h3>
+                    <p>Attach PDFs, docs, and markdown files directly to your workspace for quick access.</p>
+                </div>
+                <div class="glass feature-item">
+                    <div class="icon-box"><svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></div>
+                    <h3>Links Block</h3>
+                    <p>Auto-fetches title and favicon from URLs to create beautiful, rich link previews.</p>
+                </div>
+                <div class="glass feature-item full-width">
+                    <div class="icon-box"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>
+                    <h3>Prompts Block</h3>
+                    <p>Store and reuse your best AI prompts. Organize by category and version your prompt engineering efforts.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Sidekick -->
+    <section class="ai-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Meet your AI Sidekick</h2>
+                <p>A powerful AI assistant built right into your workspace. No tab switching.</p>
+            </div>
+            <div class="ai-grid">
+                <div class="glass ai-card">
+                    <div class="icon-box"><svg class="icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></div>
+                    <h3>Multiple AI Models</h3>
+                    <p>Switch between Groq, Kimi, and Gemini instantly to get the best results for your task.</p>
+                </div>
+                <div class="glass ai-card">
+                    <div class="icon-box"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
+                    <h3>Vision Support</h3>
+                    <p>Attach an image, let Gemini analyze it, and get explanations or code generated from screenshots.</p>
+                </div>
+                <div class="glass ai-card">
+                    <div class="icon-box"><svg class="icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
+                    <h3>Streaming Responses</h3>
+                    <p>Watch answers appear in real-time. No waiting for the full response to load.</p>
+                </div>
+                <div class="glass ai-card">
+                    <div class="icon-box"><svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg></div>
+                    <h3>Local Chat History</h3>
+                    <p>All conversations are saved on your machine. Search through past AI interactions offline.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Privacy Section -->
+    <section>
+        <div class="container">
+            <div class="privacy-section">
+                <div class="icon-box" style="margin: 0 auto 24px; width: 64px; height: 64px;">
+                    <svg class="icon" style="width: 32px; height: 32px;" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                </div>
+                <h2>Your data. Your machine. Your rules.</h2>
+                <p>Privacy isn't a feature, it's the foundation.</p>
+                
+                <div class="privacy-grid">
+                    <div class="privacy-item">
+                        <h3>App Lock</h3>
+                        <p>Set a PIN to protect your notes on startup. Keep prying eyes away from your local data.</p>
+                    </div>
+                    <div class="privacy-item">
+                        <h3>100% Local</h3>
+                        <p>No cloud, no sync, no tracking. Ever. Your notes never leave your hard drive.</p>
+                    </div>
+                    <div class="privacy-item">
+                        <h3>Custom Storage</h3>
+                        <p>Choose exactly where your notes are saved. Use your own backup solution or external drive.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-logo">
+                <svg class="icon" style="color: var(--accent);" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                devNote
+            </div>
+            <p class="footer-text">Built for developers, by a developer</p>
+            <div class="footer-bottom">
+                MIT License • No data collected • Works offline
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Simple scroll animation observer
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = "1";
+                    entry.target.style.transform = "translateY(0)";
+                }
+            });
+        }, observerOptions);
+
+        // Apply to sections and cards
+        document.querySelectorAll('section, .glass').forEach(el => {
+            if (!el.classList.contains('hero')) {
+                el.style.opacity = "0";
+                el.style.transform = "translateY(20px)";
+                el.style.transition = "all 0.6s ease-out";
+                observer.observe(el);
+            }
+        });
+    </script>
+</body>
+</html>
+

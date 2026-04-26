@@ -1,0 +1,9 @@
+node_modules/
+dist/
+devNotes-win32-x64/
+*.zip
+.DS_Store
+.env
+.vscode/
+build/
+out/

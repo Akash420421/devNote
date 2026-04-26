@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>devNotes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles/variables.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/titlebar.css">
+  <link rel="stylesheet" href="styles/sidebar.css">
+  <link rel="stylesheet" href="styles/workspace.css">
+  <link rel="stylesheet" href="styles/blocks.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/settings.css">
+  <link rel="stylesheet" href="styles/auth.css">
+  <link rel="stylesheet" href="styles/ai-chat.css">
+  <!-- Markdown & Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+
+<body>
+  <!-- Supabase Auth Page -->
+  <div id="authPage" class="auth-page hidden">
+    <div class="auth-container">
+      <div class="auth-logo">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14,2 14,8 20,8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+        </svg>
+        <span>devNotes</span>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="loginTab" class="auth-tab active">Login</button>
+        <button id="signupTab" class="auth-tab">Sign Up</button>
+      </div>
+
+      <div id="authError" class="auth-error">Incorrect email or password</div>
+
+      <form id="authForm" class="auth-form">
+        <div class="auth-input-group">
+          <label for="authEmail">Email Address</label>
+          <input type="email" id="authEmail" class="form-input" placeholder="name@company.com" required>
+        </div>
+        <div class="auth-input-group">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" class="form-input" placeholder="••••••••" required>
+        </div>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary auth-btn">Login</button>
+      </form>
+
+      <div class="auth-footer">
+        By continuing, you agree to devNotes' Terms of Service.
+      </div>
+    </div>
+  </div>
+
+  <!-- App Lock Screen -->
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="lock-container">
+      <div class="lock-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      </div>
+      <h2 class="lock-title">devNotes</h2>
+      <p class="lock-subtitle">Enter your PIN to unlock</p>
+      <div class="pin-input-group">
+        <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="Enter PIN" autocomplete="off">
+      </div>
+      <button id="unlockBtn" class="btn btn-primary lock-btn">Unlock</button>
+      <p id="lockError" class="lock-error hidden">Incorrect PIN</p>
+    </div>
+  </div>
+
+  <!-- Custom Title Bar -->
+  <header id="titlebar" class="titlebar">
+    <div class="titlebar-drag">
+      <div class="titlebar-logo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14,2 14,8 20,8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+          <polyline points="10,9 9,9 8,9" />
+        </svg>
+        <span>devNotes</span>
+      </div>
+    </div>
+    <div class="titlebar-controls">
+      <button id="minimizeBtn" class="titlebar-btn" aria-label="Minimize">
+        <svg width="12" height="12" viewBox="0 0 12 12">
+          <rect y="5" width="12" height="1.5" fill="currentColor" />
+        </svg>
+      </button>
+      <button id="maximizeBtn" class="titlebar-btn" aria-label="Maximize">
+        <svg width="12" height="12" viewBox="0 0 12 12">
+          <rect x="1" y="1" width="10" height="10" stroke="currentColor" stroke-width="1.5" fill="none" />
+        </svg>
+      </button>
+      <button id="closeBtn" class="titlebar-btn titlebar-btn-close" aria-label="Close">
+        <svg width="12" height="12" viewBox="0 0 12 12">
+          <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="updateToast" class="update-toast hidden">
+    <div class="update-content">
+      <div class="update-icon">🚀</div>
+      <div class="update-info">
+        <h4 id="updateTitle">New Update Available</h4>
+        <p id="updateDesc">Version 1.1.0 is ready to download.</p>
+      </div>
+    </div>
+    <div class="update-actions">
+      <button id="updateIgnoreBtn" class="btn btn-ghost btn-sm">Later</button>
+      <button id="updateActionBtn" class="btn btn-primary btn-sm">Download</button>
+    </div>
+    <div id="updateProgress" class="update-progress-bar hidden">
+      <div id="updateProgressFill" class="update-progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Main App Layout -->
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <button id="sidebarToggle" class="sidebar-toggle" aria-label="Toggle Sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <span class="sidebar-title">devNotes</span>
+      </div>
+
+      <!-- New Note Button -->
+      <button id="newNoteBtn" class="sidebar-new-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>New Note</span>
+      </button>
+
+      <!-- Navigation -->
+      <nav class="sidebar-nav">
+        <button class="nav-item" data-view="home">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path
+              d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <polyline points="7.5,4.21 12,6.81 16.5,4.21" />
+            <line x1="12" y1="22.08" x2="12" y2="12" />
+          </svg>
+          <span>Home</span>
+        </button>
+        <button class="nav-item active" data-view="all">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14,2 14,8 20,8" />
+          </svg>
+          <span>All Notes</span>
+          <span class="nav-count" id="allNotesCount">0</span>
+        </button>
+        <button class="nav-item" data-view="pinned">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path
+              d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2z" />
+          </svg>
+          <span>Pinned</span>
+          <span class="nav-count" id="pinnedCount">0</span>
+        </button>
+        <button class="nav-item" data-view="recent">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12,6 12,12 16,14" />
+          </svg>
+          <span>Recent</span>
+        </button>
+        <button class="nav-item" data-view="favorites">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path
+              d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
+          <span>Favorites</span>
+          <span class="nav-count" id="favoritesCount">0</span>
+        </button>
+        <button class="nav-item" data-view="archived">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="21,8 21,21 3,21 3,8" />
+            <rect x="1" y="3" width="22" height="5" />
+            <line x1="10" y1="12" x2="14" y2="12" />
+          </svg>
+          <span>Archived</span>
+          <span class="nav-count" id="archivedCount">0</span>
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <!-- Notes List in Sidebar Moved Up -->
+        <div class="sidebar-notes-list" id="sidebarNotesList">
+          <div class="notes-list-header">
+            <span>Notes</span>
+            <span class="notes-list-count" id="notesListCount">0</span>
+          </div>
+          <div id="notesList" class="notes-list"></div>
+        </div>
+
+        <div class="nav-divider"></div>
+
+        <button class="nav-item" id="sidebarStorageBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Storage</span>
+        </button>
+
+        <button class="nav-item" data-view="settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+    </aside>
+
+    <!-- Main Workspace -->
+    <main id="workspace" class="workspace">
+      <!-- AI Chat Panel -->
+      <div id="aiChatPanel" class="ai-chat-panel hidden">
+        <!-- Header -->
+        <div class="ai-chat-header">
+          <div class="ai-chat-header-left">
+            <div class="ai-chat-logo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              </svg>
+              <span>devNotes AI</span>
+            </div>
+          </div>
+          <div class="ai-chat-actions">
+            <button class="ai-header-btn" id="aiOldChatsBtn" title="Old Chats">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12,6 12,12 16,14" />
+              </svg>
+              Old Chats
+            </button>
+            <button class="ai-header-btn" id="aiNewChatBtn" title="New Chat">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+              New Chat
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat View -->
+        <div id="aiChatView" class="ai-chat-view">
+          <!-- Welcome Screen -->
+          <div id="aiWelcome" class="ai-welcome">
+            <div class="ai-welcome-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              </svg>
+            </div>
+            <h2>Ask me anything</h2>
+            <p>Code, write, research, brainstorm, plan, or just chat. I'm here to help.</p>
+            <div class="ai-quick-actions">
+              <button class="ai-quick-action" data-prompt="Create a comprehensive PRD for a full-stack application including:
+1. Executive Summary
+2. User Personas & Stories
+3. Functional Requirements
+4. Technical Architecture (Frontend, Backend, Database)
+5. API Endpoints
+6. UI/UX Flow
+7. Development Roadmap">
+                <div class="ai-quick-action-icon" style="background:rgba(59,130,246,0.1);color:#3b82f6;">&#128187;</div>
+                <div class="ai-quick-action-text">
+                  <strong>Generate Full Stack App PRD</strong>
+                  <span>Create a complete project roadmap & specs</span>
+                </div>
+              </button>
+              <button class="ai-quick-action"
+                data-prompt="Help me write a professional email to a client about project updates and next steps.">
+                <div class="ai-quick-action-icon" style="background:rgba(168,85,247,0.1);color:#a855f7;">&#9993;</div>
+                <div class="ai-quick-action-text">
+                  <strong>Write Content</strong>
+                  <span>Emails, blogs, summaries, and more</span>
+                </div>
+              </button>
+              <button class="ai-quick-action"
+                data-prompt="What are the top productivity tips for developers in 2025? Give me actionable advice.">
+                <div class="ai-quick-action-icon" style="background:rgba(16,185,129,0.1);color:#10b981;">&#128161;</div>
+                <div class="ai-quick-action-text">
+                  <strong>Get Ideas</strong>
+                  <span>Brainstorm, learn, and explore topics</span>
+                </div>
+              </button>
+              <button class="ai-quick-action"
+                data-prompt="Help me plan my next project. Ask me about the goals, timeline, and create a structured plan with milestones.">
+                <div class="ai-quick-action-icon" style="background:rgba(245,158,11,0.1);color:#f59e0b;">&#128203;</div>
+                <div class="ai-quick-action-text">
+                  <strong>Plan a Project</strong>
+                  <span>Structure, milestones, and task breakdown</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <div id="aiMessages" class="ai-messages"></div>
+
+          <!-- Input -->
+          <div class="ai-input-area">
+            <div class="ai-input-wrapper">
+
+              <!-- Left Actions -->
+              <button class="ai-action-btn" id="aiAddFileBtn" title="Upload File" type="button">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+
+
+
+              <!-- Input -->
+              <textarea id="aiInput" class="ai-input" placeholder="Ask Groq..." rows="1"></textarea>
+
+              <!-- Right Actions -->
+              <div class="ai-right-actions">
+                <div class="ai-model-wrap" style="position:relative;">
+                  <button class="ai-model-btn" id="aiModelBtn" type="button">
+                    <span id="currentModelName">Groq</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
+                  <!-- Model Popover -->
+                  <div class="ai-popover hidden" id="modelPopover">
+                    <div class="ai-popover-header">Select Model</div>
+                    <div class="ai-popover-item" data-model="kimi">
+                      <span>Kimi K2.5</span>
+                      <span class="badge">Pro</span>
+                    </div>
+                    <div class="ai-popover-item active" data-model="groq">
+                      <span>Groq 70B</span>
+                      <span class="badge">Fast</span>
+                    </div>
+                    <div class="ai-popover-item" data-model="gemini">
+                      <span>Gemini 2.0</span>
+                      <span class="badge">Vision</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button class="ai-action-btn" id="aiMicBtn" title="Voice Search" type="button">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                  </svg>
+                </button>
+
+                <button id="aiSendBtn" class="ai-send-btn" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22,2 15,22 11,13 2,9" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <input type="file" id="aiFileInput" style="display: none;"
+              accept=".txt,.js,.py,.html,.css,.json,.md,.png,.jpg,.jpeg,.gif,.webp" />
+            <div class="ai-input-hint" id="aiInputHint">devNotes AI</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Old Chats Sidebar -->
+      <div id="aiChatHistoryPanel" class="ai-chat-history hidden">
+        <div class="ai-chat-history-header">
+          <span>Chat History</span>
+          <button class="ai-chat-history-close" id="aiChatHistoryCloseBtn" type="button">&times;</button>
+        </div>
+        <div id="aiChatHistoryList" class="ai-chat-history-list"></div>
+      </div>
+
+
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state">
+        <div class="empty-state-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14,2 14,8 20,8" />
+            <line x1="12" y1="11" x2="12" y2="17" />
+            <line x1="9" y1="14" x2="15" y2="14" />
+          </svg>
+        </div>
+        <h2 class="empty-state-title">Start with a new note</h2>
+        <p class="empty-state-desc">Create your first note to organize your ideas, API keys, prompts, and more.</p>
+        <button id="emptyNewNoteBtn" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Create Note
+        </button>
+      </div>
+
+      <!-- Note Editor -->
+      <div id="noteEditor" class="note-editor hidden">
+        <!-- Note Header -->
+        <div class="note-header">
+          <div class="note-header-left">
+            <input type="text" id="noteTitle" class="note-title-input" placeholder="Untitled Note" spellcheck="false">
+            <div class="note-meta">
+              <span id="noteDateCreated" class="note-date"></span>
+              <span class="note-meta-sep">·</span>
+              <span id="noteBlockCount" class="note-block-count"></span>
+            </div>
+          </div>
+          <div class="note-header-actions">
+            <div class="note-tags-container" id="noteTagsContainer">
+              <div class="note-tags" id="noteTags"></div>
+              <button class="btn-icon btn-add-tag" id="addTagBtn" title="Add Tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                  <line x1="7" y1="7" x2="7.01" y2="7" />
+                </svg>
+              </button>
+            </div>
+            <button class="btn-icon" id="pinNoteBtn" title="Pin Note">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                  d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2z" />
+              </svg>
+            </button>
+            <button class="btn-icon" id="favNoteBtn" title="Favorite">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+            </button>
+            <div class="note-more-menu">
+              <button class="btn-icon" id="noteMoreBtn" title="More">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="5" r="1" />
+                  <circle cx="12" cy="12" r="1" />
+                  <circle cx="12" cy="19" r="1" />
+                </svg>
+              </button>
+              <div class="dropdown-menu hidden" id="noteMoreMenu">
+                <button class="dropdown-item" data-action="duplicate">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  Duplicate
+                </button>
+                <button class="dropdown-item" data-action="archive">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="21,8 21,21 3,21 3,8" />
+                    <rect x="1" y="3" width="22" height="5" />
+                  </svg>
+                  Archive
+                </button>
+                <button class="dropdown-item" data-action="export">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7,10 12,15 17,10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  Export as Markdown
+                </button>
+                <div class="dropdown-divider"></div>
+                <button class="dropdown-item dropdown-item-danger" data-action="delete">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3,6 5,6 21,6" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  </svg>
+                  Delete Note
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Blocks Container -->
+        <div id="blocksContainer" class="blocks-container"></div>
+
+        <!-- Add Block Button -->
+        <div class="add-block-area">
+          <button id="addBlockBtn" class="add-block-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Add Block</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings Panel -->
+      <div id="settingsPanel" class="settings-panel hidden">
+        <h2 class="settings-title">Settings</h2>
+        <div class="settings-sections">
+          <!-- Appearance -->
+          <div class="settings-section">
+            <h3 class="settings-section-title">Appearance</h3>
+            <div class="settings-row">
+              <div class="settings-label">
+                <span>Theme</span>
+                <span class="settings-desc">Switch between dark and light mode</span>
+              </div>
+              <div class="theme-toggle-group">
+                <button class="theme-btn active" data-theme="dark">Dark</button>
+                <button class="theme-btn" data-theme="light">Light</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label">
+                <span>Accent Color</span>
+                <span class="settings-desc">Customize the primary accent color</span>
+              </div>
+              <div class="accent-colors" id="accentColors">
+                <button class="accent-swatch active" data-color="210, 100%, 60%" style="--sw: hsl(210, 100%, 60%)"
+                  title="Blue"></button>
+                <button class="accent-swatch" data-color="160, 84%, 44%" style="--sw: hsl(160, 84%, 44%)"
+                  title="Green"></button>
+                <button class="accent-swatch" data-color="270, 76%, 60%" style="--sw: hsl(270, 76%, 60%)"
+                  title="Purple"></button>
+                <button class="accent-swatch" data-color="340, 82%, 55%" style="--sw: hsl(340, 82%, 55%)"
+                  title="Rose"></button>
+                <button class="accent-swatch" data-color="32, 95%, 55%" style="--sw: hsl(32, 95%, 55%)"
+                  title="Orange"></button>
+                <button class="accent-swatch" data-color="190, 90%, 50%" style="--sw: hsl(190, 90%, 50%)"
+                  title="Cyan"></button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label">
+                <span>Font Size</span>
+                <span class="settings-desc">Base font size: <strong id="fontSizeValue">14px</strong></span>
+              </div>
+              <input type="range" id="fontSizeSlider" class="settings-slider" min="12" max="20" value="14" step="1">
+            </div>
+          </div>
+
+          <!-- Editor -->
+          <div class="settings-section">
+            <h3 class="settings-section-title">Editor</h3>
+            <div class="settings-row">
+              <div class="settings-label">
+                <span>Auto Save</span>
+                <span class="settings-desc">Automatically save notes while editing</span>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="autoSaveToggle" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Security -->
+          <div class="settings-section">
+            <h3 class="settings-section-title">Security</h3>
+            <div class="settings-row">
+              <div class="settings-label">
+                <span>App Lock</span>
+                <span class="settings-desc">Protect your notes with a PIN</span>
+              </div>
+              <button id="setupPinBtn" class="btn btn-outline">Set PIN</button>
+            </div>
+            <div id="removePinRow" class="settings-row hidden">
+              <div class="settings-label">
+                <span>Remove PIN</span>
+                <span class="settings-desc">Disable app lock protection</span>
+              </div>
+              <button id="removePinBtn" class="btn btn-outline btn-danger-outline">Remove</button>
+            </div>
+          </div>
+
+          <!-- Data -->
+          <div class="settings-section">
+            <h3 class="settings-section-title">Data</h3>
+            <div class="settings-row">
+              <div class="settings-label">
+                <span>Backup</span>
+                <span class="settings-desc">Export all notes and settings</span>
+              </div>
+              <button id="backupBtn" class="btn btn-outline">Export Backup</button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label">
+                <span>Restore</span>
+                <span class="settings-desc">Import a previously exported backup</span>
+              </div>
+              <button id="restoreBtn" class="btn btn-outline">Import Backup</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Global Search Modal -->
+  <div id="searchModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="search-modal-content">
+      <div class="search-input-container">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search notes, blocks, tags..."
+          autocomplete="off">
+        <kbd class="search-kbd">ESC</kbd>
+      </div>
+      <div id="searchFilters" class="search-filters">
+        <button class="search-filter active" data-filter="all">All</button>
+        <button class="search-filter" data-filter="notes">Notes</button>
+        <button class="search-filter" data-filter="prompts">Prompts</button>
+        <button class="search-filter" data-filter="apikeys">API Keys</button>
+        <button class="search-filter" data-filter="links">Links</button>
+      </div>
+      <div id="searchResults" class="search-results">
+        <div class="search-empty">Type to start searching</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Block Modal -->
+  <div id="addBlockModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3>Add Block</h3>
+        <button class="modal-close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="block-type-grid">
+        <button class="block-type-card" data-type="notes">
+          <div class="block-type-icon" style="--bti: hsl(210, 100%, 60%)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+          </div>
+          <span>Notes</span>
+        </button>
+        <button class="block-type-card" data-type="apikeys">
+          <div class="block-type-icon" style="--bti: hsl(340, 82%, 55%)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+            </svg>
+          </div>
+          <span>API Keys</span>
+        </button>
+        <button class="block-type-card" data-type="images">
+          <div class="block-type-icon" style="--bti: hsl(160, 84%, 44%)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21,15 16,10 5,21" />
+            </svg>
+          </div>
+          <span>Images</span>
+        </button>
+        <button class="block-type-card" data-type="files">
+          <div class="block-type-icon" style="--bti: hsl(32, 95%, 55%)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+              <polyline points="13,2 13,9 20,9" />
+            </svg>
+          </div>
+          <span>Files</span>
+        </button>
+        <button class="block-type-card" data-type="prompts">
+          <div class="block-type-icon" style="--bti: hsl(270, 76%, 60%)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <span>Prompts</span>
+        </button>
+        <button class="block-type-card" data-type="links">
+          <div class="block-type-icon" style="--bti: hsl(190, 90%, 50%)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          </div>
+          <span>Links</span>
+        </button>
+        <button class="block-type-card" data-type="code">
+          <div class="block-type-icon" style="--bti: hsl(45, 90%, 55%)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16,18 22,12 16,6" />
+              <polyline points="8,6 2,12 8,18" />
+            </svg>
+          </div>
+          <span>Code</span>
+        </button>
+        <button class="block-type-card" data-type="custom">
+          <div class="block-type-icon" style="--bti: hsl(0, 0%, 60%)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </svg>
+          </div>
+          <span>Custom</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Storage Modal -->
+  <div id="storageModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3>Storage Location</h3>
+        <button class="modal-close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.5;">
+          Your notes and files are saved locally. Choose the storage location below:
+        </p>
+        <div class="setting-input-wrapper">
+          <input type="text" id="storagePathInput" class="form-input" readonly style="font-family: var(--font-mono); font-size: 12px; background: var(--bg-tertiary); cursor: text;">
+          <button class="setting-copy-btn" id="copyStorageBtn" title="Copy Path" style="border: none; background: transparent; color: var(--text-tertiary); cursor: pointer; padding: 4px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
+        </div>
+        <button id="changeStorageBtn" class="btn btn-outline btn-sm" style="width: 100%; margin-top: 12px; justify-content: center;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Change Storage Folder
+        </button>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-dismiss="modal">Close</button>
+        <button id="openStorageBtn" class="btn btn-primary">Open Folder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tag Input Modal -->
+  <div id="tagModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3>Add Tag</h3>
+        <button class="modal-close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="tagInput" class="form-input" placeholder="Tag name (e.g. react, api, ideas)">
+        <div id="tagSuggestions" class="tag-suggestions"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-dismiss="modal">Cancel</button>
+        <button id="confirmTagBtn" class="btn btn-primary">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Setup Modal -->
+  <div id="pinModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3>Set App PIN</h3>
+        <button class="modal-close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="password" id="newPinInput" class="form-input" placeholder="Enter new PIN (4-6 digits)"
+          maxlength="6">
+        <input type="password" id="confirmPinInput" class="form-input" placeholder="Confirm PIN" maxlength="6"
+          style="margin-top: 8px">
+        <p id="pinError" class="form-error hidden">PINs do not match</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-dismiss="modal">Cancel</button>
+        <button id="confirmPinBtn" class="btn btn-primary">Set PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox hidden">
+    <button class="lightbox-close">&times;</button>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="">
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/utils.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/noteManager.js"></script>
+  <script src="js/blockSystem.js"></script>
+  <script src="js/blocks/notesBlock.js"></script>
+  <script src="js/blocks/apiKeysBlock.js"></script>
+  <script src="js/blocks/imagesBlock.js"></script>
+  <script src="js/blocks/filesBlock.js"></script>
+  <script src="js/blocks/promptsBlock.js"></script>
+  <script src="js/blocks/linksBlock.js"></script>
+  <script src="js/blocks/codeBlock.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/tags.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/appLock.js"></script>
+  <script src="js/aiChat.js"></script>
+  <script src="js/updateManager.js"></script>
+</body>
+
+</html>

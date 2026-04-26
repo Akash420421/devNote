@@ -1,0 +1,155 @@
+/* ── Workspace ─────────────────────────────────────────────── */
+.workspace {
+    flex: 1;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--sp-8) var(--sp-10);
+    background: var(--bg-primary);
+    transition: padding-left var(--duration-base) var(--ease-out);
+}
+
+/* ── Empty State ──────────────────────────────────────────── */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    opacity: 0;
+    animation: fadeIn var(--duration-slow) var(--ease-out) forwards;
+}
+
+.empty-state-icon {
+    color: var(--text-tertiary);
+    margin-bottom: var(--sp-6);
+    opacity: 0.5;
+}
+
+.empty-state-title {
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--sp-2);
+    line-height: var(--line-height-tight);
+}
+
+.empty-state-desc {
+    font-size: var(--font-size-base);
+    color: var(--text-secondary);
+    max-width: 360px;
+    margin-bottom: var(--sp-8);
+}
+
+/* ── Note Editor ──────────────────────────────────────────── */
+.note-editor {
+    max-width: 860px;
+    margin: 0 auto;
+    animation: slideUp var(--duration-base) var(--ease-out);
+}
+
+.note-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-6);
+    padding-bottom: var(--sp-4);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.note-header-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.note-title-input {
+    width: 100%;
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: var(--line-height-tight);
+    padding: var(--sp-1) 0;
+    border: none;
+    background: none;
+    caret-color: var(--accent);
+}
+
+.note-title-input::placeholder {
+    color: var(--text-tertiary);
+}
+
+.note-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-top: var(--sp-1);
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+}
+
+.note-meta-sep {
+    opacity: 0.4;
+}
+
+/* Note Actions */
+.note-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    flex-shrink: 0;
+}
+
+.note-tags-container {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    margin-right: var(--sp-2);
+}
+
+.note-tags {
+    display: flex;
+    gap: var(--sp-1);
+    flex-wrap: wrap;
+}
+
+/* More Menu */
+.note-more-menu {
+    position: relative;
+}
+
+/* ── Animations ───────────────────────────────────────────── */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

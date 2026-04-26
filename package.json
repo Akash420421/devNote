@@ -1,0 +1,51 @@
+{
+  "name": "devnotes",
+  "version": "5.0.0",
+  "description": "A modern block-based note system for developers",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder build --windows --x64 --c.extraMetadata.main=main.js"
+  },
+  "keywords": [
+    "notes",
+    "developer",
+    "electron"
+  ],
+  "author": "devNotes",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Akash420421/devNote.git"
+  },
+  "build": {
+    "appId": "com.devnotes.app",
+    "productName": "devNotes",
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "devNotes"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Akash420421",
+        "repo": "devNote"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^40.4.1",
+    "electron-packager": "^17.1.2"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.95.3",
+    "electron-updater": "^6.7.3"
+  }
+}
